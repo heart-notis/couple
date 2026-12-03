@@ -23,9 +23,35 @@ window.SITE_DATA = {
       "leftAva": "images/couple-mwsmzkjwsut7-l-mwsn91hc.webp",
       "rightAva": "images/couple-mwsmzkjwsut7-r-mwsn91hc.webp",
       "ava": "images/couple-mwsmzkjwsut7-c-mwsn91hc.webp"
+    },
+    {
+      "id": "mx87n6y6h1nv",
+      "name": "찬희예찬",
+      "left": "우찬희",
+      "right": "권예찬",
+      "start": "2026-11-18",
+      "style": "card",
+      "bg": "#bacee0",
+      "ava": "images/couple-mx87n6y6h1nv-c-mx87u52m.webp",
+      "leftAva": "images/couple-mx87n6y6h1nv-l-mx87u52m.webp",
+      "rightAva": "images/couple-mx87n6y6h1nv-r-mx87u52m.webp"
     }
   ],
   "posts": [
+    {
+      "id": "mx87pm95y8vw",
+      "couple": "mx87n6y6h1nv",
+      "title": "🐍🩶🧡🐯",
+      "image": "images/post-mx87pm95y8vw-mx87u52m.webp",
+      "adult": false,
+      "likes": 802,
+      "rts": 104,
+      "date": "2026-12-04",
+      "chat": "",
+      "previewPos": 25,
+      "previewX": 50,
+      "previewZoom": 1
+    },
     {
       "id": "sample1",
       "couple": "mwsmzkjwsut7",
