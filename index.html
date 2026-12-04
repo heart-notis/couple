@@ -80,32 +80,6 @@
     .tb-sub { font-size: .78rem; color: var(--sub); }
 
     /* ---------- 프로필 ---------- */
-    /* ---------- 스티커 ---------- */
-    .sticker {
-      position: absolute; z-index: 3;
-      padding: 0; background: none; border: none; cursor: pointer;
-      transform: rotate(var(--rot));
-      filter: drop-shadow(0 3px 5px rgba(90, 70, 160, .28));
-      transition: transform .3s cubic-bezier(.3, 1.6, .5, 1);
-      -webkit-tap-highlight-color: transparent;
-    }
-    .sticker img { width: 100%; display: block; pointer-events: none; user-select: none; -webkit-user-drag: none; }
-    .sticker:hover { transform: rotate(var(--rot)) scale(1.08); }
-    .sticker.boing { animation: boing .55s ease; }
-    @keyframes boing {
-      0%   { transform: rotate(var(--rot)) scale(1); }
-      30%  { transform: rotate(calc(var(--rot) * -1.2)) scale(1.14); }
-      60%  { transform: rotate(var(--rot)) scale(.94); }
-      100% { transform: rotate(var(--rot)) scale(1); }
-    }
-    .sticker-top { top: 5px; right: 14px; width: 54px; --rot: -10deg; }
-    .p-row { position: relative; }
-    .sticker-banner { top: -6px; right: 128px; width: 82px; --rot: 8deg; }
-    @media (max-width: 600px) {
-      .sticker-top { width: 48px; right: 10px; }
-      .sticker-banner { width: 66px; top: -4px; right: 112px; }
-    }
-
     .banner {
       position: relative;
       aspect-ratio: 3 / 1;
@@ -510,13 +484,11 @@
         <div class="tb-name" id="tbName"></div>
         <div class="tb-sub" id="tbSub"></div>
       </div>
-      <button class="sticker sticker-top" data-face="top" data-other="top2" aria-label="스티커"><img alt="" /></button>
     </header>
 
     <div class="banner" id="banner"></div>
     <section class="p-wrap">
       <div class="p-row">
-        <button class="sticker sticker-banner" data-face="smile" data-other="open" aria-label="스티커"><img alt="" /></button>
         <div class="avatar" id="pAvatar"></div>
         <button class="follow" id="followBtn">팔로우</button>
       </div>
@@ -579,12 +551,6 @@
     // 🎨 메인 색 (제작자 페이지 > 프로필에서 골라요)
     const PAL = KK.applyPalette(profile.color || "lavender");
 
-    const stickers = {
-      smile: "images/sticker-smile.png",
-      open: "images/sticker-open.png",
-      top: "images/sticker-top.png",
-      top2: "images/sticker-top2.png",
-    };
 
     /* ---------- 아래는 건드리지 않아도 돼요 ---------- */
     const safeHist = (fn, ...a) => { try { history[fn](...a); } catch {} };
@@ -891,20 +857,6 @@
       }, { passive: true });
     })();
 
-    /* ---- 스티커 ---- */
-    document.querySelectorAll(".sticker").forEach(st => {
-      const img = st.querySelector("img"), base = st.dataset.face, other = st.dataset.other;
-      const show = f => { img.src = stickers[f]; };
-      show(base);
-      Object.values(stickers).forEach(src => { const i = new Image(); i.src = src; });
-      st.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") show(other); });
-      st.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") show(base); });
-      st.addEventListener("click", e => {
-        e.stopPropagation();
-        if (!matchMedia("(hover: hover)").matches) { show(other); clearTimeout(st._t); st._t = setTimeout(() => show(base), 900); }
-        st.classList.remove("boing"); void st.offsetWidth; st.classList.add("boing");
-      });
-    });
 
     renderProfile();
     renderCounts();
