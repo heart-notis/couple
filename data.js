@@ -20,8 +20,8 @@ window.SITE_DATA = {
       "start": "2026-09-21",
       "style": "kakao",
       "bg": "#bacee0",
-      "leftAva": "images/couple-mwsmzkjwsut7-l-mwsn91hc.webp",
-      "rightAva": "images/couple-mwsmzkjwsut7-r-mwsn91hc.webp",
+      "leftAva": "images/couple-mwsmzkjwsut7-l-mx87w9op.webp",
+      "rightAva": "images/couple-mwsmzkjwsut7-r-mx87w9op.webp",
       "ava": "images/couple-mwsmzkjwsut7-c-mwsn91hc.webp"
     },
     {
