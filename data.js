@@ -22,7 +22,7 @@ window.SITE_DATA = {
       "bg": "#bacee0",
       "leftAva": "images/couple-mwsmzkjwsut7-l-mx87w9op.webp",
       "rightAva": "images/couple-mwsmzkjwsut7-r-mx87w9op.webp",
-      "ava": "images/couple-mwsmzkjwsut7-c-mwsn91hc.webp"
+      "ava": "images/couple-mwsmzkjwsut7-c-mx88ktdv.webp"
     },
     {
       "id": "mx87n6y6h1nv",
@@ -59,11 +59,11 @@ window.SITE_DATA = {
       "date": "2026-09-21",
       "title": "💙🌸❄️🩵",
       "tagline": "마침내 비로소 온전한 봄.",
-      "image": "images/post-sample1-mwsn91hc.webp",
+      "image": "images/post-sample1-mx88ktdv.webp",
       "likes": 734,
       "rts": 141,
       "chat": "--- 11월 21일 월요일\n[오전 11:21] 차이혁: 내 가장 아끼고 사랑하는 사람아, 윤재야. 형이 정말 많이 좋아하고 사랑해.\n[오전 11:22] 차이혁: 얼른 보고 싶다.\n[오전 11:22] 차이혁: 형이 맛있는 것 사서 얼른 들어갈게.\n[오전 11:23] 백윤재: 밖이 많이 추우니까 옷 단단히 여미고 조심해서 와.\n[오전 11:24] 백윤재: 맛있는 건 천천히 사 와도 되니까 서두르지 말고.\n[오전 11:24] 백윤재: 나도 형 많이 사랑해. 윤이랑 같이 기다리고 있을게. 얼른 와.",
-      "previewPos": 42,
+      "previewPos": 18,
       "previewX": 50,
       "previewZoom": 1,
       "style": "kakao",
