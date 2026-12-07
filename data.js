@@ -35,9 +35,37 @@ window.SITE_DATA = {
       "ava": "images/couple-mx87n6y6h1nv-c-mx87u52m.webp",
       "leftAva": "images/couple-mx87n6y6h1nv-l-mx87u52m.webp",
       "rightAva": "images/couple-mx87n6y6h1nv-r-mx87u52m.webp"
+    },
+    {
+      "id": "mxd6wmf7dv8e",
+      "name": "태혁한울",
+      "left": "이한울",
+      "right": "차태혁",
+      "start": "2026-07-06",
+      "style": "imessagedark",
+      "bg": "#bacee0",
+      "leftAva": "images/couple-mxd6wmf7dv8e-l-mxd773ac.webp",
+      "rightAva": "images/couple-mxd6wmf7dv8e-r-mxd773ac.webp",
+      "ava": "images/couple-mxd6wmf7dv8e-c-mxd773ac.webp"
     }
   ],
   "posts": [
+    {
+      "id": "mxd6yqqpm8uu",
+      "couple": "mxd6wmf7dv8e",
+      "title": "🐺❤️🧡🐶",
+      "tagline": "아주 조금 늦게 피어난 가장 큰 행복.",
+      "image": "images/post-mxd6yqqpm8uu-mxd773ac.webp",
+      "adult": false,
+      "likes": 844,
+      "rts": 165,
+      "date": "2026-12-07",
+      "chat": "[오후 8:36] 차태혁: 한울아, 내 가장 큰 행복아.\n[오후 8:36] 차태혁: 형이 정말 많이 사랑해.\n[오후 8:36] 이한울: 형이 그렇게 불러줄 때마다 가슴이 벅차요.\n[오후 8:36] 이한울: 저한테 형이랑 우리 아이들은 정말 기적 같은 사계절이에요.\n[오후 8:37] 이한울: 형의 가장 큰 행복이 될 수 있어서 매일 감사해요. 사랑해요, 형.",
+      "previewPos": 25,
+      "previewX": 50,
+      "previewZoom": 1,
+      "style": "imessagedark"
+    },
     {
       "id": "mx87pm95y8vw",
       "couple": "mx87n6y6h1nv",
