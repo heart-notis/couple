@@ -312,6 +312,16 @@
     .pal-demo .fl { padding: 5px 14px; border-radius: 999px; border: 1.5px solid var(--accent); color: var(--accent); font-size: .78rem; font-weight: 700; background: #fff; }
     .pal-demo .tx { font-size: .8rem; font-weight: 700; color: var(--accent); }
     .f select { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; outline: none; font-weight: 600; background: #fff; }
+    /* ---------- 🔑 토큰 정보 ---------- */
+    .tk-info { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 12px; background: #f7f8fa; border: 1px solid var(--line); font-size: .82rem; }
+    .tk-row { display: flex; justify-content: space-between; gap: 10px; }
+    .tk-row span { color: var(--sub); flex-shrink: 0; }
+    .tk-row b { font-weight: 700; text-align: right; }
+    .tk-bad { color: var(--danger); }
+    .tk-guard { justify-content: center; font-weight: 800; padding: 6px; border-radius: 9px; }
+    .tk-guard.ok { background: #e8f8ef; color: #17a35a; }
+    .tk-guard.warn { background: #fff4e0; color: #b4690e; }
+    .tk-why.bad { background: #fdecf2; color: #b0204f; }
     .toast { position: fixed; left: 50%; bottom: 80px; transform: translate(-50%, 20px); background: var(--grad); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: .86rem; font-weight: 600; opacity: 0; pointer-events: none; transition: all .3s; z-index: 60; }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
   </style>
@@ -1407,17 +1417,49 @@
        ===================================================== */
     // 🗂️ 어디에 올릴지: REPO = 저장소, DIR = 그 안의 폴더 (맨 위면 "", 폴더면 "couple/" 처럼 / 로 끝나게)
     const REPO = "heart-notis/couple", BRANCH = "main", DIR = "";
-    const TOKEN_KEY = "heart_gh_token";
-    const getToken = () => { try { return localStorage.getItem(TOKEN_KEY) || ""; } catch { return ""; } };
-    const setToken = t => { try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch {} };
+    // 🔑 토큰 저장 이름: 하트 사이트 어드민(heart-notis.github.io/admin)도 같은 주소라 브라우저 저장 공간을 같이 써요.
+    //    예전엔 둘 다 "heart_gh_token" 이라 한쪽에서 넣으면 다른 쪽 토큰을 덮어썼어요 → 커플 전용 이름으로 따로 저장해요.
+    const TOKEN_KEY = "heart_couple_gh_token", OLD_TOKEN_KEY = "heart_gh_token";
+    const META = { saved: "heart_couple_gh_saved", persist: "heart_couple_gh_persist", exp: "heart_couple_gh_exp" };
+    const ls = { get: k => { try { return localStorage.getItem(k) || ""; } catch { return ""; } }, set: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} } };
+    const getToken = () => ls.get(TOKEN_KEY);
+    const setToken = t => {
+      ls.set(TOKEN_KEY, t);
+      ls.set(META.saved, t ? new Date().toISOString() : "");
+      if (!t) { ls.set(META.persist, ""); ls.set(META.exp, ""); return; }
+      protectStorage();
+    };
+    // 🔒 폰이 저장 공간을 정리할 때 이 사이트 데이터(토큰 포함)를 지우지 않게 해달라고 요청해요. 결과는 기록해둬요.
+    async function protectStorage() {
+      let res = "0";
+      try {
+        if (!navigator.storage || !navigator.storage.persist) res = "na";
+        else res = (await navigator.storage.persisted()) || (await navigator.storage.persist()) ? "1" : "0";
+      } catch { res = "0"; }
+      ls.set(META.persist, res);
+      if (edit && edit.kind === "settings") drawTokenInfo();
+      return res === "1";
+    }
+    // 예전 이름에 있던 토큰이 couple 저장소에 쓸 수 있는 토큰이면 커플 전용 이름으로 옮겨와요 (하트 사이트 쪽은 안 건드려요)
+    async function migrateOldToken() {
+      const old = ls.get(OLD_TOKEN_KEY);
+      if (getToken() || !old) return;
+      try {
+        const repo = await gh("", {}, old);
+        if (repo && repo.permissions && repo.permissions.push) { ls.set(TOKEN_KEY, old); ls.set(META.saved, ls.get("heart_gh_saved") || new Date().toISOString()); protectStorage(); }
+      } catch {}
+    }
+    if (getToken()) protectStorage(); else migrateOldToken();
     const toB64 = bytes => { let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); };
 
-    async function gh(path, opts = {}) {
+    async function gh(path, opts = {}, token) {
       const r = await fetch(`https://api.github.com/repos/${REPO}${path}`, {
         ...opts,
         cache: "no-store",
-        headers: { Authorization: `Bearer ${getToken()}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", ...(opts.body ? { "Content-Type": "application/json" } : {}) }
+        headers: { Authorization: `Bearer ${token || getToken()}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", ...(opts.body ? { "Content-Type": "application/json" } : {}) }
       });
+      // 토큰 만료일: GitHub가 알려주면 기록해요 (브라우저가 못 읽게 막혀 있으면 설정 화면에서 직접 적을 수 있어요)
+      if (!token) try { const exp = r.headers.get("github-authentication-token-expiration"); if (exp) ls.set(META.exp, exp); } catch {}
       if (!r.ok) { const e = new Error("GitHub " + r.status); e.status = r.status; throw e; }
       return r.status === 204 ? null : r.json();
     }
@@ -1429,15 +1471,22 @@
       const sha = await fileSha(path);
       await gh(`/contents/${path}`, { method: "PUT", body: JSON.stringify({ message, content: toB64(bytes), branch: BRANCH, ...(sha ? { sha } : {}) }) });
     }
+    // 토큰을 다시 넣어야 하는 이유: 폰이 지운 건지(none), GitHub가 거절한 건지(401/403) 구분해서 보여줘요
+    const TOKEN_WHY = {
+      none: "이 브라우저에는 저장된 토큰이 없어요 (폰이 사이트 데이터를 지웠거나 다른 브라우저예요)",
+      401: "토큰이 틀렸거나 기간이 끝났어요",
+      403: "토큰에 쓰기 권한이 없어요",
+      404: "토큰에 쓰기 권한이 없어요"
+    };
     function ghErrorText(e) {
-      if (e.status === 401) return "열쇠(토큰)가 틀렸거나 기간이 끝났어요. ⚙️ 연결에서 다시 넣어주세요.";
-      if (e.status === 403 || e.status === 404) return "열쇠(토큰)에 couple 저장소 쓰기 권한이 없어요. ⚙️ 연결을 확인해주세요.";
+      if (e.status === 401) return TOKEN_WHY[401] + ". ⚙️ 연결에서 다시 넣어주세요.";
+      if (e.status === 403 || e.status === 404) return TOKEN_WHY[403] + " (couple 저장소 · Contents: Read and write 확인)";
       if (e.status === 409 || e.status === 422) return "GitHub가 잠깐 바빴어요. 한 번만 다시 눌러주세요.";
       return "인터넷 연결을 확인하고 다시 시도해주세요.";
     }
 
     $("publishBtn").onclick = async () => {
-      if (!getToken()) { openSettings(true); return; }
+      if (!getToken()) { openSettings("none"); return; }
       if (sameAsServer(data)) { toast("이미 사이트와 같은 상태예요"); return; }
       const btn = $("publishBtn");
       btn.disabled = true;
@@ -1478,7 +1527,7 @@
       } catch (e) {
         console.error(e);
         toast(ghErrorText(e));
-        if (e.status === 401 || e.status === 403 || e.status === 404) openSettings();
+        if (e.status === 401 || e.status === 403 || e.status === 404) openSettings(e.status);
       } finally {
         btn.disabled = false; btn.textContent = "사이트에 올리기";
       }
@@ -1528,7 +1577,7 @@
     const whenText = iso => { const d = new Date(iso); const h = d.getHours(); return `${d.getMonth() + 1}월 ${d.getDate()}일 ${h < 12 ? "오전" : "오후"} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")}`; };
     $("historyBtn").onclick = openHistory;
     async function openHistory() {
-      if (!getToken()) { openSettings(true); return; }
+      if (!getToken()) { openSettings("none"); return; }
       edit = { kind: "history" };
       $("editor").innerHTML = `
         <div class="ed-top"><h3>🕘 올린 기록 · 되돌리기</h3><button class="icon" data-close aria-label="닫기">${I.x}</button></div>
@@ -1590,13 +1639,33 @@
 
     /* ---------- ⚙️ 연결 설정 ---------- */
     $("settingsBtn").onclick = () => openSettings();
-    function openSettings(needToken) {
+    const fmtDay = v => { const d = new Date(String(v).replace(/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2}) ([+-]\d{2})(\d{2})$/, "$1T$2$3:$4")); return isNaN(d) ? "" : `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`; };
+    function drawTokenInfo() {
+      const box = $("tokenInfo"); if (!box) return;
+      const has = !!getToken(), saved = ls.get(META.saved), exp = ls.get(META.exp), per = ls.get(META.persist);
+      if (!has) { box.innerHTML = `<div class="tk-row"><span>저장된 토큰</span><b>없음</b></div>`; return; }
+      let expTxt = "모름 · 아래에 적어두면 보여줘요";
+      if (exp) {
+        const d = new Date(String(exp).replace(/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2}) ([+-]\d{2})(\d{2})$/, "$1T$2$3:$4").replace(/^(\d{4}-\d{2}-\d{2})$/, "$1T23:59:59"));
+        const left = Math.ceil((d - Date.now()) / 864e5);
+        expTxt = isNaN(d) ? exp : `${fmtDay(exp)} ${left < 0 ? `<b class="tk-bad">(지났어요)</b>` : left <= 14 ? `<b class="tk-bad">(${left}일 남음)</b>` : `(${left}일 남음)`}`;
+      }
+      box.innerHTML = `
+        <div class="tk-row"><span>토큰 만료일</span><b>${expTxt}</b></div>
+        <div class="tk-row"><span>저장한 날짜</span><b>${saved ? fmtDay(saved) : "기록 없음"}</b></div>
+        <div class="tk-row tk-guard ${per === "1" ? "ok" : "warn"}">${per === "1" ? "🔒 지워지지 않게 보호 중" : per === "" ? "⏳ 보호 요청 확인 중…" : "⚠️ 폰이 공간 정리할 때 지워질 수 있어요"}</div>
+        ${per && per !== "1" ? `<div class="hint" style="font-size:.74rem">홈 화면에 추가하거나 자주 열면 브라우저가 보호를 허락해주는 경우가 많아요. 혹시 지워지면 토큰을 다시 붙여넣기만 하면 돼요.</div>` : ""}`;
+    }
+    function openSettings(reason) {
+      if (reason === true) reason = "none";
       const has = !!getToken();
       edit = { kind: "settings" };
+      const why = TOKEN_WHY[reason];
       $("editor").innerHTML = `
         <div class="ed-top"><h3>GitHub 연결</h3><button class="icon" data-close aria-label="닫기">${I.x}</button></div>
         <div class="ed-body">
-          ${needToken ? `<div class="banner" style="margin:0"><span>바로 올리려면 처음 한 번 GitHub 열쇠(토큰)를 넣어주세요.</span></div>` : ""}
+          ${why ? `<div class="banner tk-why ${reason === "none" ? "" : "bad"}" style="margin:0"><span>${reason === "none" ? "📱" : "🚫"} <b>${esc(why)}</b><br/><small>${reason === "none" ? "폰 쪽 문제예요 · 토큰을 다시 붙여넣으면 돼요" : "GitHub가 거절했어요 · 토큰을 새로 만들어서 넣어주세요"}</small></span></div>` : ""}
+          <div class="tk-info" id="tokenInfo"></div>
           <div class="hint" style="line-height:1.7">
             1. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700">GitHub 토큰 만들기 ↗</a><br/>
             2. Resource owner: <b>heart-notis</b> · Repository access: <b>couple</b> 저장소<br/>
@@ -1605,6 +1674,9 @@
           </div>
           <label class="f">GitHub 토큰 <small>이 브라우저에만 저장돼요. 다른 사람에게 보여주지 마세요.</small>
             <input type="password" id="tokenInput" placeholder="${has ? "저장된 토큰이 있어요 (바꾸려면 새로 붙여넣기)" : "github_pat_로 시작해요"}" autocomplete="off" />
+          </label>
+          <label class="f">토큰 만료일 <small>GitHub가 알려주면 자동으로 채워져요. 아니면 토큰 만들 때 고른 날짜를 적어두세요.</small>
+            <input type="date" id="tokenExp" />
           </label>
           <div class="hint" id="tokenStatus">${has ? "✅ 토큰이 저장돼 있어요" : "아직 토큰이 없어요"}</div>
           <hr style="border:none;border-top:1px solid var(--line)" />
@@ -1617,16 +1689,23 @@
           <button class="btn btn-main" id="tokenSave">저장</button>
         </div>`;
       $("overlay").classList.add("open"); document.body.style.overflow = "hidden";
+      const expNow = ls.get(META.exp), ymd = /^(\d{4}-\d{2}-\d{2})/.exec(expNow || "");
+      if (ymd) $("tokenExp").value = ymd[1];
+      $("tokenExp").onchange = e => { ls.set(META.exp, e.target.value); drawTokenInfo(); };
+      drawTokenInfo();
+      if (has && !ls.get(META.persist)) protectStorage();
       const status = t => { $("tokenStatus").textContent = t; };
-      const saveInput = () => { const v = $("tokenInput").value.trim(); if (v) setToken(v); return v; };
+      const saveInput = () => { const v = $("tokenInput").value.trim(); if (v) { setToken(v); if ($("tokenExp").value) ls.set(META.exp, $("tokenExp").value); drawTokenInfo(); } return v; };
       $("tokenSave").onclick = () => { if (saveInput()) { status("✅ 저장했어요"); toast("토큰을 저장했어요"); closeEditor(); } else status("토큰을 붙여넣어주세요"); };
       $("tokenTest").onclick = async () => {
         saveInput();
-        if (!getToken()) { status("토큰을 붙여넣어주세요"); return; }
+        if (!getToken()) { status("❌ " + TOKEN_WHY.none); return; }
         status("확인하는 중…");
         try {
           const repo = await gh("");
-          status(repo.permissions && repo.permissions.push ? "✅ 연결됐어요! 바로 올릴 수 있어요" : "⚠️ 연결은 됐는데 쓰기 권한이 없어요 (Contents: Read and write 확인)");
+          status(repo.permissions && repo.permissions.push ? "✅ 연결됐어요! 바로 올릴 수 있어요" : "⚠️ " + TOKEN_WHY[403] + " (Contents: Read and write 확인)");
+          drawTokenInfo();
+          const ex = /^(\d{4}-\d{2}-\d{2})/.exec(ls.get(META.exp) || ""); if (ex) $("tokenExp").value = ex[1];
         } catch (e) { status("❌ " + ghErrorText(e)); }
       };
       if ($("tokenDel")) $("tokenDel").onclick = () => { setToken(""); toast("토큰을 지웠어요"); closeEditor(); };
