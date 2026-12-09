@@ -64,7 +64,7 @@ window.SITE_DATA = {
       "previewZoom": 1,
       "style": "kakao",
       "title": "💙🌸❄️🩵",
-      "tagline": "마침내 비로소",
+      "tagline": "마침내 비로소 온전한 봄.",
       "description": "*12월 09일의 기록.*"
     },
     {
